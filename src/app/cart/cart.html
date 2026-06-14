@@ -1,0 +1,56 @@
+<div class="cart-page">
+  <div class="cart-head">
+    <div>
+      <h2>Корзина</h2>
+      <p>Проверьте товары перед оформлением заказа.</p>
+    </div>
+
+    <a routerLink="/" class="back-link">Вернуться в магазин</a>
+  </div>
+
+  @if (cart.length === 0) {
+    <div class="empty-cart">
+      <h3>Корзина пустая</h3>
+      <p>Добавьте товары на главной странице, и они появятся здесь.</p>
+      <a routerLink="/" class="primary-link">К товарам</a>
+    </div>
+  } @else {
+    <div class="cart-content">
+      <div class="cart-items">
+        @for (item of cart; track item.product.id) {
+          <div class="cart-row">
+            <div class="product-info">
+              @if (item.product.image) {
+                <img [src]="item.product.image" [alt]="item.product.name">
+              }
+
+              <div>
+                <h3>{{ item.product.name }}</h3>
+                <p>{{ item.product.brand }}</p>
+                <span>{{ item.product.price }} ₸ / шт</span>
+              </div>
+            </div>
+
+            <div class="quantity-box">
+              <button (click)="decreaseQuantity(item.product)">-</button>
+              <strong>{{ item.quantity }}</strong>
+              <button (click)="addToCart(item.product)">+</button>
+            </div>
+
+            <div class="row-total">
+              {{ item.product.price * item.quantity }} ₸
+            </div>
+
+            <button class="remove-btn" (click)="removeFromCart(item.product)">Удалить</button>
+          </div>
+        }
+      </div>
+
+      <div class="cart-total">
+        <h3>Итого</h3>
+        <p>{{ totalSum }} ₸</p>
+        <button class="clear-btn" (click)="clearCart()">Очистить корзину</button>
+      </div>
+    </div>
+  }
+</div>

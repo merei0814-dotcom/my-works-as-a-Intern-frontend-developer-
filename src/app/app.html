@@ -1,0 +1,151 @@
+<div class="header">
+  <a class="logo" routerLink="/">MAGNUM</a>
+
+  <nav class="top-nav">
+    <a routerLink="/">Главная</a>
+    <a routerLink="/cart">Корзина</a>
+  </nav>
+
+  @if (!isCartPage) {
+    <div class="cart-badge">
+      Всего к оплате: <strong>{{ totalSum }} ₸</strong>
+    </div>
+
+    <input
+      type="text"
+      placeholder="Поиск товаров..."
+      class="search"
+      [(ngModel)]="searchQuery"
+    >
+  }
+</div>
+
+@if (isCartPage) {
+  <app-cart></app-cart>
+} @else {
+  <div class="menu">
+    @for (category of magnumStore; track category.title) {
+      <a [href]="'#cat-' + category.title">{{ category.title }}</a>
+    }
+  </div>
+
+  <div class="banner">
+    <h2>Скидки до 30%</h2>
+    <p>на популярные товары до конца недели</p>
+    <button class="banner-btn">Смотреть товары</button>
+  </div>
+
+  <div class="main-layout">
+    <div class="store-layout">
+      @if (isLoading) {
+        <p class="not-found">Загрузка товаров...</p>
+      }
+
+      @for (category of filteredStore; track category.title) {
+        <h2 class="category" [id]="'cat-' + category.title">{{ category.title }}</h2>
+
+        <div class="products">
+          @for (product of category.products; track product.id) {
+            <div class="cards">
+              <div class="img-container">
+                @if (product.image) {
+                  <img [src]="product.image" [alt]="product.name">
+                } @else {
+                  <div class="placeholder-box"></div>
+                }
+              </div>
+
+              <p class="brand">{{ product.brand }}</p>
+              <h3>{{ product.name }}</h3>
+              <p class="price">${{ product.price }}</p>
+
+              <button class="details-btn" (click)="openModal(product)">Подробнее</button>
+              <button (click)="addToCart(product)">Купить</button>
+            </div>
+          }
+        </div>
+      } @empty {
+        @if (!isLoading) {
+          <p class="not-found">Извините, такого товара в Magnum нет :(</p>
+        }
+      }
+    </div>
+
+    <div class="sidebar-cart">
+      <h3>Ваша корзина</h3>
+
+      @if (cart.length === 0) {
+        <p class="empty-text">Тут пока пусто. Добавьте продукты для доставки.</p>
+      } @else {
+        <div class="cart-list">
+          @for (item of cart; track item.product.id) {
+            <div class="cart-item">
+              <div class="item-info">
+                <span class="item-title">{{ item.product.name }}</span>
+                <span class="item-subprice">{{ item.product.price }} ₸ / шт</span>
+              </div>
+
+              <div class="controls">
+                <button class="ctrl-btn" (click)="decreaseQuantity(item.product)">-</button>
+                <span class="qty">{{ item.quantity }} шт</span>
+                <button class="ctrl-btn" (click)="addToCart(item.product)">+</button>
+              </div>
+
+              <span class="total-item-price">{{ item.product.price * item.quantity }} ₸</span>
+              <button class="delete-btn" (click)="removeFromCart(item.product)">Удалить</button>
+            </div>
+          }
+        </div>
+
+        <div class="cart-summary">
+          <h4>Итого: {{ totalSum }} ₸</h4>
+          <a class="checkout-btn" routerLink="/cart">Перейти в корзину</a>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (selectedProduct) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-window" (click)="$event.stopPropagation()">
+        <button class="modal-close" (click)="closeModal()">×</button>
+
+        <h2>{{ selectedProduct.name }}</h2>
+        <p class="modal-brand">{{ selectedProduct.brand }}</p>
+        <p class="modal-description">{{ selectedProduct.description }}</p>
+
+        <div class="modal-info">
+          <span>Рейтинг: {{ selectedProduct.rating }}</span>
+          <span>На складе: {{ selectedProduct.stock }}</span>
+        </div>
+
+        <div class="modal-actions">
+          <button (click)="addToCart(selectedProduct)">Добавить в корзину</button>
+          <button class="secondary-btn" (click)="closeModal()">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  }
+}
+
+<div class="footer">
+  <div class="footer-content">
+    <div class="footer-col">
+      <h3>MAGNUM</h3>
+      <p>© 2026 ТОО Magnum E-commerce<br>Казахстан. Все права защищены.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Покупателям</h4>
+      <a href="#">Условия доставки</a>
+      <a href="#">Вопросы и ответы</a>
+      <a href="#">Акции</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Контакты</h4>
+      <p>Телефон: +7 (777) 333 3545</p>
+      <p>г. Алматы, ул. Райымбека, 212</p>
+    </div>
+  </div>
+</div>
